@@ -8,6 +8,7 @@ interface CartItem extends Producto {
 interface CartContextType {
     cart: CartItem[];
     addToCart: (product: Producto, quantity?: number) => void;
+    updateQuantity: (id: number, delta: number) => void;
     removeFromCart: (id: number) => void;
     clearCart: () => void;
     total: number;
@@ -36,12 +37,26 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         setCart(prev => {
             const exists = prev.find(item => item.id === product.id);
             if (exists) {
+                // Limitamos al stock disponible
+                const newQuantity = exists.cantidad + quantity;
+                const cappedQuantity = product.stock !== undefined ? Math.min(product.stock, newQuantity) : newQuantity;
                 return prev.map(item =>
-                    item.id === product.id ? { ...item, cantidad: item.cantidad + quantity } : item
+                    item.id === product.id ? { ...item, cantidad: cappedQuantity } : item
                 );
             }
             return [...prev, { ...product, cantidad: quantity }];
         });
+    };
+
+    const updateQuantity = (id: number, delta: number) => {
+        setCart(prev => prev.map(item => {
+            if (item.id === id) {
+                const maxStock = item.stock ?? 999;
+                const newQuantity = Math.min(maxStock, Math.max(1, item.cantidad + delta));
+                return { ...item, cantidad: newQuantity };
+            }
+            return item;
+        }));
     };
 
     const removeFromCart = (id: number) => {
@@ -56,7 +71,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     const total = cart.reduce((acc, item) => acc + (Number(item.precio) * item.cantidad), 0);
 
     return (
-        <CartContext.Provider value={{ cart, addToCart, removeFromCart, clearCart, total }}>
+        <CartContext.Provider value={{ cart, addToCart, updateQuantity, removeFromCart, clearCart, total }}>
             {children}
         </CartContext.Provider>
     );

@@ -4,7 +4,7 @@ import type { Producto } from '../types';
 import { useProductos } from '../hooks/UseProductos';
 import { useCart } from '../context/CartContext';
 import toast from 'react-hot-toast';
-import { ProductSkeleton } from '../components/common/Skeleton';
+import { ProductSkeleton } from '../components/common/Skeleton.tsx';
 import { ProductCard } from '../components/products/ProductCard';
 import { QuickViewModal } from '../components/products/QuickViewModal';
 import SEO from '../components/SEO';
@@ -21,9 +21,9 @@ const Catalogo = () => {
     const [selectedProduct, setSelectedProduct] = useState<Producto | null>(null);
 
 
-// 2. Lógica para el nombre de la categoría en el título SEO
-    const nombreCategoriaActual = categoriaActiva === "Todos" 
-        ? "Todos los Productos" 
+    // 2. Lógica para el nombre de la categoría en el título SEO
+    const nombreCategoriaActual = categoriaActiva === "Todos"
+        ? "Todos los Productos"
         : categorias.find(c => c.id === categoriaActiva)?.nombre || "Productos";
 
 
@@ -53,9 +53,9 @@ const Catalogo = () => {
     return (
         <div className="min-h-screen bg-brand-cream pb-10">
             {/* 👇 AQUÍ PONES EL COMPONENTE SEO */}
-            <SEO 
-                title={`${nombreCategoriaActual}`} 
-                description={`Explora nuestra selección artesanal de ${nombreCategoriaActual.toLowerCase()} en AromaZen. Sahumerios y esencias naturales para tu hogar.`} 
+            <SEO
+                title={`${nombreCategoriaActual}`}
+                description={`Explora nuestra selección artesanal de ${nombreCategoriaActual.toLowerCase()} en AromaZen. Sahumerios y esencias naturales para tu hogar.`}
             />
             {/* Header */}
             <header className="py-12 px-8 bg-white border-b border-brand-sand/50">

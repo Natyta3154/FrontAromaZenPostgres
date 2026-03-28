@@ -1,8 +1,8 @@
 
 //componente skeleltor para productos 
 export const ProductSkeleton = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {[1, 2, 3, 4].map((i) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
+        {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex flex-col space-y-4">
                 <div className="relative overflow-hidden bg-white/20 rounded-2xl h-80 w-full">
                     <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>

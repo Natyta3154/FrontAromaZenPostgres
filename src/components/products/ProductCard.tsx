@@ -31,9 +31,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     alt={producto.nombre}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute top-2 right-2 bg-white/80 px-2 py-1 rounded-full flex items-center gap-1 text-xs font-bold text-brand-stone">
+                <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold text-brand-stone shadow-sm">
                     <Star size={12} className="text-brand-gold fill-brand-gold" />
-                    {producto.promedio_estrellas || producto.rating || 0}
+                    <span>{producto.rating > 0 ? producto.rating : '0'}</span>
+                    {producto.num_reviews > 0 && (
+                        <span className="text-[10px] text-brand-olive/50 font-medium border-l border-brand-sand/50 pl-1.5 ml-0.5">
+                            {producto.num_reviews}
+                        </span>
+                    )}
                 </div>
                 {isOutOfStock && (
                     <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center">

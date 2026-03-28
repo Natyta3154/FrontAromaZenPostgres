@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBag, Loader2, Trash2 } from 'lucide-react';
+import { ShoppingBag, Loader2, Trash2, Minus, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { realizarCompra } from '../services/ProductoService';
 import { api } from '../api/InstanceAxios';
 
 const CartPage = () => {
-    const { cart, removeFromCart, total } = useCart();
+    const { cart, removeFromCart, updateQuantity, total } = useCart();
     const { user } = useAuth();
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
@@ -18,18 +18,18 @@ const CartPage = () => {
         const prepareCheckout = async () => {
             try {
                 // Ping preventivo para asegurar que el backend entregue el csrftoken
-                await api.get('productos/categorias/'); 
+                await api.get('productos/categorias/');
             } catch (err) {
                 console.warn("Aviso: No se pudo refrescar el token CSRF preventivamente.");
             }
         };
-        
+
         if (cart.length > 0) {
             prepareCheckout();
         }
     }, [cart.length]); // Se ejecuta al cargar o si el carrito cambia
 
-const handleCheckout = async () => {
+    const handleCheckout = async () => {
         if (!user || !user.email) {
             toast.error("Acceso denegado: Debes estar registrado y logueado.");
             navigate('/login');
@@ -50,10 +50,10 @@ const handleCheckout = async () => {
             if (url_pago) {
                 // 📝 LOG DE COMPRA (Actualizado 18-02-2026)
                 console.log(
-                    `%c[LOG COMPRA] 🛒\nPedido: #${pedido_id}\nPreferencia: ${preference_id}\nTotal: $${total}`, 
+                    `%c[LOG COMPRA] 🛒\nPedido: #${pedido_id}\nPreferencia: ${preference_id}\nTotal: $${total}`,
                     "color: #22c55e; font-weight: bold; background: #f0fdf4; padding: 5px; border-radius: 4px;"
                 );
-                
+
                 toast.success("Redirigiendo a Mercado Pago...");
 
                 // Opcional: Vaciar el carrito local antes de redirigir 
@@ -99,14 +99,33 @@ const handleCheckout = async () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                     <div className="lg:col-span-2 space-y-6">
                         {cart.map((item) => (
-                            <div key={item.id} className="flex items-center bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                            <div key={item.id} className="flex items-center bg-white p-6 rounded-2xl shadow-sm border border-stone-100 transition-all hover:shadow-md">
                                 <img src={item.imagen} alt={item.nombre} className="w-24 h-24 object-cover rounded-lg" />
                                 <div className="ml-6 flex-1">
                                     <h3 className="text-lg font-medium text-stone-800">{item.nombre}</h3>
-                                    <p className="text-stone-500 text-sm">Cantidad: {item.cantidad}</p>
+
+                                    <div className="flex items-center space-x-4 my-2">
+                                        <button
+                                            onClick={() => updateQuantity(item.id, -1)}
+                                            className="p-1 rounded-full border border-stone-200 text-stone-600 hover:bg-stone-50 transition-colors disabled:opacity-30"
+                                            disabled={item.cantidad <= 1}
+                                        >
+                                            <Minus size={14} />
+                                        </button>
+                                        <span className="text-stone-700 font-medium w-6 text-center">{item.cantidad}</span>
+                                        <button
+                                            onClick={() => updateQuantity(item.id, 1)}
+                                            className="p-1 rounded-full border border-stone-200 text-stone-600 hover:bg-stone-50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                                            disabled={item.stock !== undefined && item.cantidad >= item.stock}
+                                            title={item.stock !== undefined && item.cantidad >= item.stock ? "Stock máximo alcanzado" : "Aumentar cantidad"}
+                                        >
+                                            <Plus size={14} />
+                                        </button>
+                                    </div>
+
                                     <p className="text-stone-900 font-semibold">${item.precio.toLocaleString()}</p>
                                 </div>
-                                <button onClick={() => removeFromCart(item.id)} className="p-2 text-stone-300 hover:text-red-400">
+                                <button onClick={() => removeFromCart(item.id)} className="p-2 text-stone-300 hover:text-red-400 transition-colors">
                                     <Trash2 size={20} />
                                 </button>
                             </div>
@@ -122,9 +141,8 @@ const handleCheckout = async () => {
                         <button
                             onClick={handleCheckout}
                             disabled={isLoading}
-                            className={`w-full py-4 rounded-2xl font-bold flex items-center justify-center gap-2 ${
-                                isLoading ? 'bg-stone-300 text-stone-500' : 'bg-stone-800 text-white hover:bg-stone-700'
-                            }`}
+                            className={`w-full py-4 rounded-2xl font-bold flex items-center justify-center gap-2 ${isLoading ? 'bg-stone-300 text-stone-500' : 'bg-stone-800 text-white hover:bg-stone-700'
+                                }`}
                         >
                             {isLoading ? <><Loader2 className="animate-spin" /> Procesando...</> : <><ShoppingBag /> Finalizar Compra</>}
                         </button>

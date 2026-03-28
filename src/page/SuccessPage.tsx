@@ -1,51 +1,76 @@
-import { useEffect, useRef } from 'react'; // 1. Importar useRef
+import { useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { useNavigate, useSearchParams } from 'react-router-dom'; 
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ArrowRight } from 'lucide-react';
+import confetti from 'canvas-confetti';
+import { api } from '../api/InstanceAxios';
 
 const SuccessPage = () => {
-    const { clearCart } = useCart();
-    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    
-    // 2. Este "ref" es nuestra memoria. No cambia entre renders.
-    const hasExecuted = useRef(false);
+    const navigate = useNavigate();
+    const { clearCart } = useCart();
+    const paymentId = searchParams.get('payment_id');
+    const status = searchParams.get('status');
+    const yaConfirmado = useRef(false); // evita doble llamada por StrictMode
 
     useEffect(() => {
-        // 3. Si ya se ejecutó una vez, salimos inmediatamente
-        if (hasExecuted.current) return;
+        if (status === 'approved' && paymentId && !yaConfirmado.current) {
+            yaConfirmado.current = true;
 
-        const paymentId = searchParams.get('payment_id');
-        const status = searchParams.get('status');
-        const merchantOrderId = searchParams.get('merchant_order_id');
+            // Limpiar el carrito en el frontend
+            clearCart();
 
-        // --- COMPRA LOG [2026-02-18] ---
-        console.log(`[LOG] Compra Exitosa - AromaZen`);
-        console.log(`ID Pago MP: ${paymentId}`);
-        console.log(`Estado: ${status}`);
-        console.log(`Orden: ${merchantOrderId}`);
-        console.log(`Fecha: ${new Date().toLocaleString()}`);
+            // Confeti 🎉
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
 
-        // 4. Limpiamos el carrito y marcamos como ejecutado
-        clearCart();
-        hasExecuted.current = true; 
+            // Registrar el pago en el backend (endpoint público, no requiere auth)
+            api.post('pagos/confirmar-pago/', { payment_id: paymentId })
+                .then((res: { data: unknown }) => {
+                    console.log('✅ Pago registrado en el backend:', res.data);
+                })
+                .catch((err: { response?: { data: unknown }; message: string }) => {
+                    console.error('⚠️ No se pudo registrar el pago:', err?.response?.data || err.message);
+                });
 
-    }, [clearCart, searchParams]); // Las dependencias están bien, pero el Ref controla el flujo
+        }
+    }, [status, paymentId, clearCart]);
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#fdfbf7]">
-            <div className="text-center p-8 bg-white rounded-3xl shadow-sm border border-stone-100 max-w-md">
-                <CheckCircle className="mx-auto text-green-500 mb-6" size={64} strokeWidth={1} />
-                <h1 className="text-3xl font-serif text-stone-800 mb-4">¡Gracias por tu compra!</h1>
-                <p className="text-stone-600 mb-8">
-                    Tus sahumerios AromaZen están en camino.
+        <div className="min-h-screen bg-[#fdfbf7] flex items-center justify-center px-4">
+            <div className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl text-center border border-stone-100">
+                <div className="flex justify-center mb-6">
+                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-10 h-10 text-green-600" />
+                    </div>
+                </div>
+
+                <h1 className="text-3xl font-serif text-stone-800 mb-2">¡Pago Exitoso!</h1>
+                <p className="text-stone-500 mb-6">
+                    Gracias por tu compra. Tu pedido <span className="font-mono font-bold text-stone-700">#{paymentId}</span> ha sido confirmado.
                 </p>
-                <button
-                    onClick={() => navigate('/')}
-                    className="px-8 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-700 transition-all cursor-pointer"
-                >
-                    Volver al Inicio
-                </button>
+
+                <div className="bg-stone-50 p-4 rounded-xl mb-8 border border-stone-100 italic text-stone-600">
+                    "Que la armonía de nuestros aromas llene tu hogar de paz."
+                </div>
+
+                <div className="space-y-3">
+                    <button
+                        onClick={() => navigate('/catalogo')}
+                        className="w-full bg-stone-800 text-white py-3 rounded-xl hover:bg-stone-700 transition-all flex items-center justify-center gap-2"
+                    >
+                        Seguir Comprando <ArrowRight size={18} />
+                    </button>
+                    <button
+                        onClick={() => navigate('/perfil')}
+                        className="w-full bg-white text-stone-600 py-3 rounded-xl border border-stone-200 hover:bg-stone-50 transition-all"
+                    >
+                        Ver mis Pedidos
+                    </button>
+                </div>
             </div>
         </div>
     );

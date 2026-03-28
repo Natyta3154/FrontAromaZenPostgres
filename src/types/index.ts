@@ -12,15 +12,14 @@ export interface Producto {
   imagen: string;
   descripcion: string;
   categoria: number;
-  // Propiedades opcionales para el QuickView y filtros
-  rating?: number;
+  // Propiedades para reseñas
+  rating: number;
+  num_reviews: number;
+  // Propiedades opcionales
   stock?: number;
   destacado?: boolean;
-  promedio_estrellas?: number;
-  total_reseñas: number; 
-  // Detalles técnicos que podrían venir de la API en el futuro
   sku?: string;
-  peso?: string; // Ej: "50g", "100ml"
+  peso?: string;
   reseñas?: Reseña[];
 }
 
@@ -46,40 +45,40 @@ export interface Categoria {
 //Interface para los testimonios
 export interface Testimonio {
   id: number;
-  usuario_nombre: string; 
-  puntuacion: number;    
-  comentario: string;    
+  usuario_nombre: string;
+  puntuacion: number;
+  comentario: string;
   fecha: string;
 }
 
 export interface Reseña {
   id: number;
-  usuario_nombre: string; 
-  puntuacion: number;    
-  comentario: string;    
+  usuario_nombre: string;
+  puntuacion: number;
+  comentario: string;
   fecha: string;
 }
 
 // src/types/index.ts
 
 export interface Usuario {
-    id: number;
-    username: string;
-    email: string;
-    first_name?: string;
-    last_name?: string;
-    is_staff?: boolean;
-    // Añade aquí campos extra que envíe tu Django (ej. avatar, bio)
+  id: number;
+  username: string;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  is_staff?: boolean;
+  // Añade aquí campos extra que envíe tu Django (ej. avatar, bio)
 }
 
 export interface AuthResponse {
-    authenticated: boolean;
-    user: Usuario | null;
+  authenticated: boolean;
+  user: Usuario | null;
 }
 
 // Interfaz para el login (lo que devuelve Django al loguearte)
 export interface LoginResponse {
-    token?: string; // Si usas JWT
-    user: Usuario;
-    message?: string;
+  token?: string; // Si usas JWT
+  user: Usuario;
+  message?: string;
 }

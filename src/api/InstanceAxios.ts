@@ -30,25 +30,36 @@ export const ADMIN_URL = `${BASE_URL.replace(/\/api\/?$/, "")}/admin/`;
 
 // 2. Lógica de interceptores mejorada para Token Auth
 const setupInterceptors = (instance: any) => {
+  // Interceptor de PETICIÓN: Inyecta el token si existe
   instance.interceptors.request.use((config: any) => {
-    // 1. CSRF (Sigue leyéndose de la cookie porque no suele ser HttpOnly)
     const csrftoken = getCookie('csrftoken');
     if (csrftoken) {
       config.headers['X-CSRFToken'] = csrftoken;
     }
 
-    // 2. Auth Token (Ahora desde LocalStorage)
     const authToken = localStorage.getItem('auth_token');
-    
     if (authToken) {
-      config.headers['Authorization'] = `Token ${authToken}`;
-      console.log("🔑 Token inyectado desde LocalStorage");
-    } else {
-      console.warn("⚠️ No se encontró auth_token en LocalStorage");
+      config.headers['Authorization'] = `Bearer ${authToken}`;
     }
-
     return config;
   });
+
+  // Interceptor de RESPUESTA: Maneja errores de autenticación (401)
+  instance.interceptors.response.use(
+    (response: any) => response,
+    (error: any) => {
+      if (error.response && error.response.status === 401) {
+        console.warn("🔴 Sesión expirada o token inválido (401). Limpiando credenciales...");
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user');
+
+        // Opcional: Podrías forzar un reload o redirigir, 
+        // pero al limpiar el token, las próximas peticiones irán como guest (AllowAny) automáticamente.
+        // window.location.href = '/login'; 
+      }
+      return Promise.reject(error);
+    }
+  );
 };
 // 3. Aplicamos los interceptores
 setupInterceptors(api);

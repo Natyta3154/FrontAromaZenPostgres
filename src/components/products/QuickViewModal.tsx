@@ -44,11 +44,11 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
                                 <Star
                                     key={i}
                                     size={18}
-                                    fill={i < Math.round(product.promedio_estrellas || product.rating || 0) ? "#D4AF37" : "none"}
-                                    stroke={i < Math.round(product.promedio_estrellas || product.rating || 0) ? "#D4AF37" : "#E2E2E2"}
+                                    fill={i < Math.round(product.rating || 0) ? "#D4AF37" : "none"}
+                                    stroke={i < Math.round(product.rating || 0) ? "#D4AF37" : "#E2E2E2"}
                                 />
                             ))}
-                            <span className="text-sm text-brand-olive opacity-60 ml-2">({product.total_reseñas || 0} reseñas)</span>
+                            <span className="text-sm text-brand-olive opacity-60 ml-2">({product.num_reviews || 0} reseñas)</span>
                         </div>
                         <p className="text-brand-olive text-base leading-relaxed mb-4">{product.descripcion}</p>
                         <p className={`font-bold text-lg mb-2 ${!isOutOfStock ? 'text-brand-stone' : 'text-red-500'}`}>
